@@ -1,0 +1,10 @@
+{
+  "name": "amer-karim-numerical-integration",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Numerical integration by Amer Karim: the trapezium rule, the midpoint rule and Simpson's rule on a polynomial, each against the exact integral with its error, and how the error falls when the strips are halved",
+  "type": "commonjs",
+  "scripts": { "test": "node --test" },
+  "license": "MIT",
+  "author": "Amer Karim"
+}

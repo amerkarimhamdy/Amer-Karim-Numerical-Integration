@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim — Numerical Integration</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input,select{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;direction:ltr;text-align:left}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.err{color:var(--warn);font-weight:600}
+.big{direction:rtl;text-align:center;background:#f0f7fb;border-radius:8px;padding:10px;margin-top:10px;font-size:1rem}
+.big .ltr{display:inline-block;direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,Consolas,monospace}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim — Numerical Integration</h1>
+  <p>قاعدة شبه المنحرف ونقطة المنتصف وقاعدة سمبسون، وكل واحدة جنب التكامل الدقيق وخطأها</p>
+</header>
+<main>
+
+<section>
+  <h2>1) القواعد الثلاثة جنب التكامل الدقيق</h2>
+  <div class="grid">
+    <div><label for="f1">الدالة f(x)</label><input id="f1" value="x^2"></div>
+    <div><label for="a1">من a</label><input id="a1" value="0"></div>
+    <div><label for="b1">إلى b</label><input id="b1" value="3"></div>
+    <div><label for="n1">عدد الشرائح n</label><input id="n1" value="2"></div>
+  </div>
+  <button onclick="runCompare()">احسب</button>
+  <div id="cmpout"></div>
+  <p class="hint">قاعدة سمبسون محتاجة عدد شرائح زوجي، وبتطلع مضبوطة تماماً لأي كثيرة حدود من الدرجة الثالثة أو أقل.</p>
+</section>
+
+<section>
+  <h2>2) نصف عدد الشرائح: الخطأ بيقل بكام؟</h2>
+  <div class="grid">
+    <div><label for="f2">الدالة f(x)</label><input id="f2" value="x^2"></div>
+    <div><label for="a2">من a</label><input id="a2" value="0"></div>
+    <div><label for="b2">إلى b</label><input id="b2" value="3"></div>
+    <div><label for="n2">عدد الشرائح n</label><input id="n2" value="2"></div>
+  </div>
+  <button onclick="runRefine()">احسب</button>
+  <div id="refout"></div>
+  <p class="hint">شبه المنحرف خطؤه بيتقسم على 4 لما عدد الشرائح يتضاعف، وسمبسون خطؤه بيتقسم على 16.</p>
+</section>
+
+<section>
+  <h2>3) قاعدة واحدة بالتفصيل</h2>
+  <div class="grid">
+    <div><label for="f3">الدالة f(x)</label><input id="f3" value="x^3-3x"></div>
+    <div><label for="a3">من a</label><input id="a3" value="0"></div>
+    <div><label for="b3">إلى b</label><input id="b3" value="2"></div>
+    <div><label for="n3">عدد الشرائح n</label><input id="n3" value="4"></div>
+    <div><label for="rule3">القاعدة</label>
+      <select id="rule3">
+        <option value="trapezium">شبه المنحرف</option>
+        <option value="midpoint">نقطة المنتصف</option>
+        <option value="simpson">سمبسون</option>
+      </select>
+    </div>
+  </div>
+  <button onclick="runOne()">احسب</button>
+  <div id="oneout"></div>
+  <p class="hint">طول الشريحة h = (b − a) / n، والقيمة × h هي المساحة التقريبية تحت المنحنى.</p>
+</section>
+
+</main>
+<footer>Amer Karim — Numerical Integration. كل رقم على الصفحة من lib.js نفسه الذي تشتغل عليه الاختبارات.</footer>
+<script src="lib.js"></script>
+<script>
+function txt(id){return document.getElementById(id).value;}
+function num(id){var v=document.getElementById(id).value.trim();if(v===''){throw new Error('الحقل فاضي');}return Number(v);}
+function f(x){
+  if(!isFinite(x)) return '—';
+  var r=Math.round(x*1e6)/1e6;
+  return String(r);
+}
+function row(k,v){return '<tr><td>'+k+'</td><td class="num">'+v+'</td></tr>';}
+function fail(id,e){document.getElementById(id).innerHTML='<p class="err">'+e.message+'</p>';}
+function runCompare(){
+  try{
+    var p=NumericalIntegration.parsePoly(txt('f1'));
+    var c=NumericalIntegration.compare(p,num('a1'),num('b1'),num('n1'));
+    var html='<table><tr><th>الطريقة</th><th>القيمة</th><th>الخطأ</th></tr>'+
+      '<tr><td>التكامل الدقيق</td><td class="num">'+f(c.exact)+'</td><td class="num">0</td></tr>'+
+      '<tr><td>شبه المنحرف</td><td class="num">'+f(c.trapezium)+'</td><td class="num">'+f(c.trapeziumError)+'</td></tr>'+
+      '<tr><td>نقطة المنتصف</td><td class="num">'+f(c.midpoint)+'</td><td class="num">'+f(c.midpointError)+'</td></tr>';
+    if(c.simpson!==undefined){
+      html+='<tr><td>سمبسون</td><td class="num">'+f(c.simpson)+'</td><td class="num">'+f(c.simpsonError)+'</td></tr>';
+    }else{
+      html+='<tr><td>سمبسون</td><td colspan="2">محتاجة عدد شرائح زوجي</td></tr>';
+    }
+    html+='</table>';
+    document.getElementById('cmpout').innerHTML=html+'<p class="hint">طول الشريحة h = <span class="ltr">'+f(c.h)+'</span></p>';
+  }catch(e){fail('cmpout',e);}
+}
+function runRefine(){
+  try{
+    var p=NumericalIntegration.parsePoly(txt('f2'));
+    var r=NumericalIntegration.refine(p,num('a2'),num('b2'),num('n2'));
+    var html='<table><tr><th>عدد الشرائح</th><th>شبه المنحرف</th><th>خطؤه</th><th>سمبسون</th><th>خطؤه</th></tr>';
+    html+='<tr><td class="num">'+num('n2')+'</td><td class="num">'+f(r.coarse.trapezium)+'</td><td class="num">'+f(r.coarse.trapeziumError)+'</td><td class="num">'+(r.coarse.simpson===undefined?'—':f(r.coarse.simpson))+'</td><td class="num">'+(r.coarse.simpsonError===undefined?'—':f(r.coarse.simpsonError))+'</td></tr>';
+    html+='<tr><td class="num">'+(2*num('n2'))+'</td><td class="num">'+f(r.fine.trapezium)+'</td><td class="num">'+f(r.fine.trapeziumError)+'</td><td class="num">'+(r.fine.simpson===undefined?'—':f(r.fine.simpson))+'</td><td class="num">'+(r.fine.simpsonError===undefined?'—':f(r.fine.simpsonError))+'</td></tr>';
+    html+='</table>';
+    var t=(r.trapeziumRatio===null)?'—':f(r.trapeziumRatio);
+    var s=(r.simpsonRatio===null)?'—':f(r.simpsonRatio);
+    html+='<p class="hint">نسبة خطأ شبه المنحرف بعد التضعيف: <span class="ltr">'+t+'</span> · نسبة خطأ سمبسون: <span class="ltr">'+s+'</span></p>';
+    document.getElementById('refout').innerHTML=html;
+  }catch(e){fail('refout',e);}
+}
+function runOne(){
+  try{
+    var p=NumericalIntegration.parsePoly(txt('f3'));
+    var rule=txt('rule3');
+    var a=num('a3'),b=num('b3'),n=num('n3');
+    var out;
+    if(rule==='trapezium') out=NumericalIntegration.trapezium(p,a,b,n);
+    else if(rule==='midpoint') out=NumericalIntegration.midpoint(p,a,b,n);
+    else out=NumericalIntegration.simpson(p,a,b,n);
+    var exact=NumericalIntegration.exactIntegral(p,a,b);
+    document.getElementById('oneout').innerHTML='<table>'+
+      row('طول الشريحة h',f(out.h))+
+      row('القيمة بالطريقة',f(out.value))+
+      row('التكامل الدقيق',f(exact))+
+      row('الخطأ',f(out.value-exact))+
+      '</table>';
+  }catch(e){fail('oneout',e);}
+}
+</script>
+</html>
